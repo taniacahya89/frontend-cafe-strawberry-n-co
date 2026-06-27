@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strawberry & Co. - Cafe Ordering System</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        strawberry: {
+                            DEFAULT: '#E8637A',
+                            dark: '#D14E64',
+                            light: '#FFF0F2',
+                            accent: '#FFB3C1'
+                        },
+                        cream: '#FFF5F6',
+                        coffee: '#4A2C31',
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 8px 30px rgba(232, 99, 122, 0.08)',
+                        'pink-glow': '0 10px 25px -5px rgba(232, 99, 122, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Hubungkan CSS Kustom Eksternal -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Hubungkan Logika JS Eksternal -->
+    <script src="script.js" defer></script>
+</head>
+<body class="bg-zinc-50 min-h-screen text-coffee font-sans">
+
+    <!-- Pembungkus Layout Responsif Utama -->
+    <div class="flex flex-col sm:flex-row min-h-screen w-full relative">
+        
+        <!-- SIDEBAR: Navigasi samping untuk layar tablet/desktop (>= 640px) -->
+        <aside id="sidebar-aplikasi" class="hidden sm:flex flex-col w-64 bg-white/70 backdrop-blur-md border-r border-pink-100/50 shrink-0 p-6 shadow-sm sticky top-0 h-screen z-40">
+            <!-- Logo Brand -->
+            <div class="flex items-center space-x-2.5 mb-8">
+                <i data-lucide="coffee" class="w-7 h-7 text-strawberry animate-pulse"></i>
+                <div>
+                    <h1 class="font-extrabold text-sm text-strawberry tracking-tight">Strawberry & Co.</h1>
+                    <p id="subjudul-sidebar" class="text-[9px] text-pink-400 font-bold uppercase tracking-wider">Sweet moments in every sip</p>
+                </div>
+            </div>
+            
+            <!-- Navigasi Samping: Sisi Pelanggan -->
+            <nav id="nav-samping-pelanggan" class="flex-1 flex flex-col space-y-2 hidden">
+                <button onclick="changeView('menu')" id="tombol-samping-menu" class="tombol-kaca-muda flex items-center space-x-3 w-full px-4 py-3 text-xs font-bold shadow-sm">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>Menu Utama</span>
+                </button>
+                <button onclick="changeView('cart')" id="tombol-samping-keranjang" class="tombol-kaca-muda flex items-center justify-between w-full px-4 py-3 text-xs font-bold shadow-sm relative">
+                    <div class="flex items-center space-x-3">
+                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                        <span>Keranjang Belanja</span>
+                    </div>
+                    <span id="lencana-keranjang-samping" class="bg-strawberry text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full hidden">0</span>
+                </button>
+                <button onclick="changeView('status')" id="tombol-samping-status" class="tombol-kaca-muda flex items-center space-x-3 w-full px-4 py-3 text-xs font-bold shadow-sm">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <span>Status Pesanan</span>
+                </button>
+            </nav>
+            
+            <!-- Navigasi Samping: Sisi Kasir -->
+            <nav id="nav-samping-kasir" class="flex-1 flex flex-col space-y-2 hidden">
+                <button onclick="changeView('kasir-dashboard')" id="tombol-samping-kasir-dashboard" class="tombol-kaca-muda flex items-center space-x-3 w-full px-4 py-3 text-xs font-bold shadow-sm">
+                    <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                    <span>Antrean Pesanan</span>
+                </button>
+                <button onclick="changeView('kasir-revenue')" id="tombol-samping-kasir-revenue" class="tombol-kaca-muda flex items-center space-x-3 w-full px-4 py-3 text-xs font-bold shadow-sm">
+                    <i data-lucide="trending-up" class="w-4 h-4"></i>
+                    <span>Laporan Pendapatan</span>
+                </button>
+                <button onclick="changeView('admin')" id="tombol-samping-admin" class="tombol-kaca-muda flex items-center space-x-3 w-full px-4 py-3 text-xs font-bold shadow-sm">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span>Ubah Menu</span>
+                </button>
+            </nav>
+            
+            <!-- Kaki Sidebar (Tombol Keluar) -->
+            <div id="kaki-sidebar" class="pt-4 border-t border-pink-50 mt-auto">
+                <!-- Diisi secara dinamis oleh JavaScript -->
+            </div>
+        </aside>
+        
+        <!-- AREA APLIKASI UTAMA -->
+        <div class="flex-1 flex flex-col min-h-screen relative overflow-hidden">
+            
+            <!-- HEADER MOBILE: Tampil pada layar kecil (< 640px) -->
+            <header id="header-mobile" class="flex sm:hidden items-center justify-between bg-white border-b border-pink-50/50 px-6 py-4 sticky top-0 z-40 shadow-sm">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="coffee" class="w-6 h-6 text-strawberry animate-pulse"></i>
+                    <div>
+                        <h1 class="font-extrabold text-sm text-strawberry tracking-tight">Strawberry & Co.</h1>
+                        <p id="subjudul-header" class="text-[9px] text-pink-400 font-bold uppercase tracking-wider">Sweet moments in every sip</p>
+                    </div>
+                </div>
+                <div id="aksi-header">
+                    <!-- Diisi secara dinamis oleh JavaScript -->
+                </div>
+            </header>
+
+            <!-- KONTEN UTAMA HALAMAN -->
+            <main class="flex-1 flex flex-col w-full mx-auto max-w-[1200px] p-4 sm:p-6 md:p-8 overflow-y-auto pb-24 sm:pb-8">
+                
+                <!-- TAMPILAN 1: Landing & Pilihan Meja -->
+                <div id="tampilan-landing" class="transisi-tampilan tampilan-terlihat flex-col items-center justify-center flex-1 px-4 py-10 text-center max-w-[400px] mx-auto w-full">
+                    <div class="mb-6 relative">
+                        <div class="absolute inset-0 bg-strawberry/10 rounded-full blur-xl scale-125"></div>
+                        <i data-lucide="coffee" class="w-20 h-20 text-strawberry stroberi-melayang mx-auto relative z-10"></i>
+                    </div>
+                    
+                    <h2 class="text-xl font-extrabold text-coffee tracking-tight">Selamat Datang di</h2>
+                    <h1 class="text-3xl font-extrabold text-strawberry tracking-tight mt-1">Strawberry & Co.</h1>
+                    
+                    <p class="text-[11px] text-pink-400 font-bold mt-3">
+                        Silakan pilih nomor meja Anda untuk memulai petualangan rasa yang manis.
+                    </p>
+
+                    <!-- Grid Pemilihan Meja (1-8) -->
+                    <div class="grid grid-cols-4 gap-3 w-full my-8">
+                        <button type="button" onclick="selectTable(1)" id="tombol-meja-1" class="tombol-kaca-muda h-12 shadow-sm flex items-center justify-center font-bold text-sm text-coffee">1</button>
+                        <button type="button" onclick="selectTable(2)" id="tombol-meja-2" class="tombol-kaca-muda h-12 shadow-sm flex items-center justify-center font-bold text-sm text-coffee">2</button>
+                        <button type="button" onclick="selectTable(3)" id="tombol-meja-3" class="tombol-kaca-muda h-12 shadow-sm flex items-center justify-center font-bold text-sm text-coffee">3</button>
+                        <button type="button" onclick="selectTable(4)" id="tombol-meja-4" class="tombol-kaca-muda h-12 shadow-sm flex items-center justify-center font-bold text-sm text-coffee">4</button>
+                        <button type="button" onclick="selectTable(5)" id="tombol-meja-5" class="tombol-kaca-muda h-12 shadow-sm flex items-center justify-center font-bold text-sm text-coffee">5</button>
+                        <button type="button" onclick="selectTable(6)" id="tombol-meja-6" class="tombol-kaca-muda h-12 shadow-sm flex items-center justify-center font-bold text-sm text-coffee">6</button>
+                        <button type="button" onclick="selectTable(7)" id="tombol-meja-7" class="tombol-kaca-muda h-12 shadow-sm flex items-center justify-center font-bold text-sm text-coffee">7</button>
+                        <button type="button" onclick="selectTable(8)" id="tombol-meja-8" class="tombol-kaca-muda h-12 shadow-sm flex items-center justify-center font-bold text-sm text-coffee">8</button>
+                    </div>
+
+                    <button onclick="startOrder()" class="tombol-kaca-stroberi w-full py-4 text-white font-extrabold text-sm shadow-pink-glow flex items-center justify-center space-x-2">
+                        <span>Mulai Pesan</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                    
+                    <button onclick="changeView('kasir-login')" class="tombol-kaca-muda mt-8 py-2 px-5 text-xs font-bold shadow-sm">
+                        Masuk Sebagai Staf Kasir
+                    </button>
+                </div>
+
+                <!-- TAMPILAN 2: Menu Pemesanan Pelanggan -->
+                <div id="tampilan-menu" class="transisi-tampilan tampilan-tersembunyi flex-col flex-1 pb-6">
+                    <div class="kartu-kaca px-6 py-4 flex items-center justify-between mb-6">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="table" class="w-5 h-5 text-strawberry"></i>
+                            <div>
+                                <p class="text-[9px] text-pink-400 font-bold uppercase tracking-wider leading-none">Sedang Memesan</p>
+                                <h3 class="font-extrabold text-sm text-coffee mt-0.5" id="tampilan-meja-menu">Meja --</h3>
+                            </div>
+                        </div>
+                        <button onclick="handleLogoutCustomer()" class="tombol-kaca-muda px-3.5 py-2 text-[10px] font-bold shadow-sm flex items-center space-x-1.5">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                            <span>Selesai Sesi</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Filter Kategori Item Menu -->
+                    <div class="flex items-center space-x-2 py-1.5 overflow-x-auto whitespace-nowrap tanpa-scrollbar mb-6">
+                        <button onclick="filterCategory('All')" id="tombol-kat-All" class="tombol-kaca-stroberi px-4 py-2 font-bold text-xs shadow-sm">Semua</button>
+                        <button onclick="filterCategory('Drinks')" id="tombol-kat-Drinks" class="tombol-kaca-muda px-4 py-2 font-bold text-xs shadow-sm">Minuman</button>
+                        <button onclick="filterCategory('Food')" id="tombol-kat-Food" class="tombol-kaca-muda px-4 py-2 font-bold text-xs shadow-sm">Makanan</button>
+                        <button onclick="filterCategory('Dessert')" id="tombol-kat-Dessert" class="tombol-kaca-muda px-4 py-2 font-bold text-xs shadow-sm">Pencuci Mulut</button>
+                    </div>
+                    
+                    <!-- Grid Produk Menu (Responsif) -->
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="grid-item-menu">
+                        <!-- Diisi secara dinamis oleh JavaScript -->
+                    </div>
+                </div>
+
+                <!-- TAMPILAN 3: Keranjang Belanja -->
+                <div id="tampilan-keranjang" class="transisi-tampilan tampilan-tersembunyi flex-col flex-1 pb-6 max-w-[800px] mx-auto w-full">
+                    <div class="kartu-kaca px-6 py-4 mb-6 flex items-center space-x-2">
+                        <i data-lucide="shopping-cart" class="w-5 h-5 text-strawberry"></i>
+                        <h3 class="font-extrabold text-sm text-coffee">Keranjang Pesanan</h3>
+                    </div>
+                    
+                    <div class="flex-1 space-y-4 mb-6" id="daftar-item-keranjang">
+                        <!-- Diisi secara dinamis oleh JavaScript -->
+                    </div>
+
+                    <!-- Bagian Total & Tombol Checkout -->
+                    <div id="bagian-ringkasan-keranjang" class="kartu-kaca p-5 space-y-4 hidden">
+                        <div>
+                            <label class="block text-[10px] font-extrabold text-coffee uppercase tracking-wider mb-1.5 flex items-center space-x-1.5">
+                                <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-strawberry"></i>
+                                <span>Catatan untuk Dapur (Opsional)</span>
+                            </label>
+                            <textarea id="catatan-keranjang" placeholder="Contoh: Kurangi es batu, jangan terlalu manis..." class="w-full p-3 text-xs bg-white/40 backdrop-blur-sm border border-pink-100 rounded-2xl focus:outline-none focus:ring-1 focus:ring-strawberry resize-none h-16 font-medium text-coffee placeholder-pink-300"></textarea>
+                        </div>
+                        
+                        <div class="space-y-2 border-t border-pink-50/50 pt-3">
+                            <div class="flex justify-between text-xs font-bold text-pink-400">
+                                <span>Subtotal</span>
+                                <span id="subtotal-keranjang">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between text-xs font-bold text-pink-400">
+                                <span>Pajak (10%)</span>
+                                <span id="pajak-keranjang">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between text-xs font-extrabold text-coffee border-t border-pink-50/50 pt-2">
+                                <span>Total Pembayaran</span>
+                                <span id="total-keranjang" class="text-strawberry">Rp 0</span>
+                            </div>
+                        </div>
+                        
+                        <button onclick="submitOrder()" class="tombol-kaca-stroberi w-full py-3.5 text-white font-extrabold text-xs shadow-pink-glow flex items-center justify-center space-x-2">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                            <span>Kirim Pesanan Sekarang</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAMPILAN 4: Pelacakan Status Pesanan Pelanggan -->
+                <div id="tampilan-status" class="transisi-tampilan tampilan-tersembunyi flex-col flex-1 pb-6 max-w-[600px] mx-auto w-full">
+                    <div class="kartu-kaca px-6 py-4 flex items-center justify-between mb-6">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="clock" class="w-5 h-5 text-strawberry"></i>
+                            <h3 class="font-extrabold text-sm text-coffee">Pelacakan Pesanan</h3>
+                        </div>
+                        <span class="inline-flex items-center text-[9px] bg-pink-100 text-strawberry font-bold px-2.5 py-1 rounded-full">
+                            <i data-lucide="loader-2" class="w-2.5 h-2.5 mr-1.5 animate-spin"></i>
+                            Status Terkini
+                        </span>
+                    </div>
+                    
+                    <div class="kartu-kaca p-6 flex-1 flex flex-col justify-center" id="konten-status">
+                        <!-- Diisi secara dinamis oleh JavaScript -->
+                    </div>
+                </div>
+
+                <!-- TAMPILAN 5: Login Staf Kasir -->
+                <div id="tampilan-kasir-login" class="transisi-tampilan tampilan-tersembunyi flex-col items-center justify-center flex-1 px-4 py-10 text-center max-w-[360px] mx-auto w-full">
+                    <button onclick="changeView('landing')" class="tombol-kaca-muda absolute top-6 left-6 px-3.5 py-2 font-bold text-xs shadow-sm flex items-center space-x-1.5">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> <span>Kembali</span>
+                    </button>
+                    
+                    <div class="mb-4">
+                        <i data-lucide="key" class="w-16 h-16 text-strawberry mx-auto animate-pulse"></i>
+                    </div>
+                    
+                    <h2 class="text-lg font-extrabold text-coffee tracking-tight">Login Portal Staf</h2>
+                    <p class="text-xs text-pink-400 mt-1 mb-8">Gunakan akun kasir untuk mengakses dasbor admin.</p>
+                    
+                    <div class="kartu-kaca p-6 w-full space-y-4">
+                        <div class="relative">
+                            <i data-lucide="user" class="w-4 h-4 text-pink-300 absolute left-4 top-3.5"></i>
+                            <input type="text" id="username-masuk" placeholder="Username" class="w-full pl-11 pr-4 py-3 bg-white/50 backdrop-blur-sm rounded-2xl border border-pink-100 focus:outline-none focus:ring-1 focus:ring-strawberry font-bold text-xs text-coffee placeholder-pink-300">
+                        </div>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-pink-300 absolute left-4 top-3.5"></i>
+                            <input type="password" id="password-masuk" placeholder="Password" class="w-full pl-11 pr-4 py-3 bg-white/50 backdrop-blur-sm rounded-2xl border border-pink-100 focus:outline-none focus:ring-1 focus:ring-strawberry font-bold text-xs text-coffee placeholder-pink-300">
+                        </div>
+                        
+                        <div id="eror-login" class="text-[10px] font-bold text-strawberry flex items-center justify-center space-x-1 bg-strawberry-light/50 border border-strawberry/20 p-2.5 rounded-xl hidden">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                            <span id="eror-login-teks">Username atau password salah!</span>
+                        </div>
+                        
+                        <button onclick="handleLogin()" class="tombol-kaca-stroberi w-full py-3.5 text-white font-extrabold text-xs shadow-pink-glow flex items-center justify-center space-x-1.5">
+                            <i data-lucide="log-in" class="w-4 h-4"></i>
+                            <span>Masuk Ke Panel</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAMPILAN 6: Dashboard Pesanan Kasir -->
+                <div id="tampilan-kasir-dashboard" class="transisi-tampilan tampilan-tersembunyi flex-col flex-1 pb-6">
+                    <div class="kartu-kaca px-6 py-4 flex items-center justify-between shadow-sm mb-6">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="clipboard-list" class="w-5 h-5 text-strawberry"></i>
+                            <div>
+                                <p class="text-[9px] text-pink-400 font-bold uppercase tracking-wider">Panel Kasir</p>
+                                <h3 class="font-extrabold text-sm text-coffee mt-0.5">Daftar Antrean Pesanan</h3>
+                            </div>
+                        </div>
+                        <button onclick="handleLogout()" class="tombol-kaca-merah px-3.5 py-2 text-[10px] font-bold flex items-center space-x-1.5">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                            <span>Log Out</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Filter Status Antrean -->
+                    <div class="flex items-center space-x-1.5 py-1.5 overflow-x-auto whitespace-nowrap mb-6">
+                        <button onclick="filterKasirOrders('All')" id="tab-k-All" class="tombol-kaca-stroberi px-3.5 py-1.5 font-bold text-xs shadow-sm">Semua</button>
+                        <button onclick="filterKasirOrders('Pending')" id="tab-k-Pending" class="tombol-kaca-muda px-3.5 py-1.5 font-bold text-xs shadow-sm">Baru</button>
+                        <button onclick="filterKasirOrders('Preparing')" id="tab-k-Preparing" class="tombol-kaca-muda px-3.5 py-1.5 font-bold text-xs shadow-sm">Proses</button>
+                        <button onclick="filterKasirOrders('Ready')" id="tab-k-Ready" class="tombol-kaca-muda px-3.5 py-1.5 font-bold text-xs shadow-sm">Siap</button>
+                        <button onclick="filterKasirOrders('Done')" id="tab-k-Done" class="tombol-kaca-muda px-3.5 py-1.5 font-bold text-xs shadow-sm">Selesai</button>
+                    </div>
+                    
+                    <!-- Kontainer Daftar Pesanan -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="daftar-pesanan-kasir">
+                        <!-- Diisi secara dinamis oleh JavaScript -->
+                    </div>
+                </div>
+
+                <!-- TAMPILAN 7: Laporan Pendapatan Kasir -->
+                <div id="tampilan-kasir-revenue" class="transisi-tampilan tampilan-tersembunyi flex-col flex-1 pb-6">
+                    <div class="kartu-kaca px-6 py-4 shadow-sm mb-6 flex items-center space-x-2">
+                        <i data-lucide="trending-up" class="w-5 h-5 text-strawberry"></i>
+                        <h3 class="font-extrabold text-sm text-coffee">Laporan Pendapatan</h3>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <!-- Kartu Rekap Pendapatan -->
+                        <div class="kartu-kaca-gradasi p-6 text-white relative overflow-hidden max-w-[400px]">
+                            <i data-lucide="trending-up" class="w-32 h-32 text-white absolute -right-6 -bottom-6 opacity-10 select-none"></i>
+                            <p class="text-[10px] font-bold text-pink-100 uppercase tracking-wider">Pendapatan Hari Ini</p>
+                            <h1 class="text-3xl font-extrabold mt-1" id="tampilan-total-pendapatan">Rp 0</h1>
+                            <p class="text-[10px] text-pink-100/80 mt-2" id="tampilan-jumlah-pendapatan">0 pesanan diselesaikan hari ini</p>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-extrabold text-xs text-coffee uppercase tracking-wider mb-3">Transaksi Selesai Hari Ini</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="daftar-pesanan-pendapatan">
+                                <!-- Diisi secara dinamis oleh JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAMPILAN 8: CRUD Manajemen Menu Staf -->
+                <div id="tampilan-admin" class="transisi-tampilan tampilan-tersembunyi flex-col flex-1 pb-6">
+                    <div class="kartu-kaca px-6 py-4 flex items-center justify-between shadow-sm mb-6">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="settings" class="w-5 h-5 text-strawberry"></i>
+                            <div>
+                                <p class="text-[9px] text-pink-400 font-bold uppercase tracking-wider">Panel Admin</p>
+                                <h3 class="font-extrabold text-sm text-coffee mt-0.5">Kelola Menu Kafe</h3>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="resetMenuToDefault()" class="tombol-kaca-muda px-3 py-1.5 text-[10px] font-bold shadow-sm">
+                                Reset Menu
+                            </button>
+                            <button onclick="openAddMenuModal()" class="tombol-kaca-stroberi px-3.5 py-1.5 text-[10px] font-bold shadow-sm flex items-center space-x-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Tambah Item</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="daftar-menu-admin">
+                        <!-- Diisi secara dinamis oleh JavaScript -->
+                    </div>
+                </div>
+
+            </main>
+
+            <!-- NAVIGASI BAWAH MOBILE: Panel Antarmuka Pelanggan (< 640px) -->
+            <nav id="nav-pelanggan" class="fixed bottom-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-md border-t border-pink-100/50 flex sm:hidden items-center justify-around px-6 z-40 hidden shadow-lg rounded-t-2xl">
+                <button onclick="changeView('menu')" class="flex flex-col items-center justify-center w-16 text-pink-300 focus:outline-none transition-all duration-200" id="tombol-nav-menu">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                    <span class="text-[9px] font-bold mt-0.5">Menu</span>
+                </button>
+                <button onclick="changeView('cart')" class="flex flex-col items-center justify-center w-16 text-pink-300 focus:outline-none transition-all duration-200 relative" id="tombol-nav-keranjang">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span class="text-[9px] font-bold mt-0.5">Keranjang</span>
+                    <span id="lencana-keranjang" class="absolute top-1 right-2 bg-strawberry text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full hidden scale-90">0</span>
+                </button>
+                <button onclick="changeView('status')" class="flex flex-col items-center justify-center w-16 text-pink-300 focus:outline-none transition-all duration-200" id="tombol-nav-status">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                    <span class="text-[9px] font-bold mt-0.5">Status</span>
+                </button>
+            </nav>
+
+            <!-- NAVIGASI BAWAH MOBILE: Panel Antarmuka Kasir (< 640px) -->
+            <nav id="nav-kasir" class="fixed bottom-0 left-0 right-0 h-16 bg-white/80 backdrop-blur-md border-t border-pink-100/50 flex sm:hidden items-center justify-around px-6 z-40 hidden shadow-lg rounded-t-2xl">
+                <button onclick="changeView('kasir-dashboard')" class="flex flex-col items-center justify-center w-16 text-pink-300 focus:outline-none transition-all duration-200" id="tombol-nav-kasir-dashboard">
+                    <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                    <span class="text-[9px] font-bold mt-0.5">Antrean</span>
+                </button>
+                <button onclick="changeView('kasir-revenue')" class="flex flex-col items-center justify-center w-16 text-pink-300 focus:outline-none transition-all duration-200" id="tombol-nav-kasir-revenue">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    <span class="text-[9px] font-bold mt-0.5">Laporan</span>
+                </button>
+                <button onclick="changeView('admin')" class="flex flex-col items-center justify-center w-16 text-pink-300 focus:outline-none transition-all duration-200" id="tombol-nav-admin">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <span class="text-[9px] font-bold mt-0.5">Ubah Menu</span>
+                </button>
+            </nav>
+
+        </div>
+    </div>
+
+    <!-- MODAL CRUD ITEM MENU (ADMIN) -->
+    <div id="modal-admin" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div id="konten-modal-admin" class="bg-white/80 backdrop-blur-md w-full max-w-[400px] rounded-3xl shadow-2xl border border-white/50 p-6 flex flex-col space-y-4 scale-95 transition-all duration-200 opacity-0">
+            <div class="flex items-center justify-between border-b border-pink-50 pb-3">
+                <h3 class="font-extrabold text-sm text-coffee" id="judul-modal">Tambah Item Menu</h3>
+                <button onclick="closeMenuModal()" class="text-pink-300 hover:text-strawberry font-bold text-xl leading-none">×</button>
+            </div>
+            
+            <input type="hidden" id="modal-item-id">
+            
+            <div class="space-y-3.5 text-xs">
+                <div>
+                    <label class="block font-bold text-coffee mb-1">Nama Produk</label>
+                    <input type="text" id="modal-item-nama" placeholder="Misal: Strawberry Latte" class="w-full px-3 py-2.5 bg-white/50 backdrop-blur-sm rounded-xl border border-pink-100 focus:outline-none focus:ring-1 focus:ring-strawberry text-coffee font-medium">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-coffee mb-1">Harga (Rupiah)</label>
+                        <input type="number" id="modal-item-harga" placeholder="Misal: 25000" class="w-full px-3 py-2.5 bg-white/50 backdrop-blur-sm rounded-xl border border-pink-100 focus:outline-none focus:ring-1 focus:ring-strawberry text-coffee font-medium">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-coffee mb-1">Kategori</label>
+                        <select id="modal-item-kategori" class="w-full px-3 py-2.5 bg-white/50 backdrop-blur-sm rounded-xl border border-pink-100 focus:outline-none focus:ring-1 focus:ring-strawberry text-coffee font-medium">
+                            <option value="Drinks">Drinks</option>
+                            <option value="Food">Food</option>
+                            <option value="Dessert">Dessert</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block font-bold text-coffee mb-1">Ikon Makanan (Nama Ikon Lucide)</label>
+                    <select id="modal-item-ikon" class="w-full px-3 py-2.5 bg-white/50 backdrop-blur-sm rounded-xl border border-pink-100 focus:outline-none focus:ring-1 focus:ring-strawberry text-coffee font-medium">
+                        <option value="coffee">coffee (Kopi / Minuman Hangat)</option>
+                        <option value="cup-soda">cup-soda (Minuman Dingin / Soda)</option>
+                        <option value="glass-water">glass-water (Gelas Air / Lemonade)</option>
+                        <option value="cake">cake (Kue / Pencuci Mulut)</option>
+                        <option value="cookie">cookie (Biskuit / Roti Panggang)</option>
+                        <option value="utensils">utensils (Makanan Berat / Garpu Sendok)</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block font-bold text-coffee mb-1">Deskripsi Singkat</label>
+                    <textarea id="modal-item-deskripsi" placeholder="Tuliskan deskripsi ringkas sepanjang 1 kalimat..." class="w-full px-3 py-2.5 bg-white/50 backdrop-blur-sm rounded-xl border border-pink-100 focus:outline-none focus:ring-1 focus:ring-strawberry text-coffee font-medium resize-none h-16"></textarea>
+                </div>
+            </div>
+            
+            <div id="eror-modal" class="text-[10px] font-bold text-strawberry hidden flex items-center space-x-1 bg-strawberry-light/50 border border-strawberry/20 p-2.5 rounded-xl">
+                <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                <span id="eror-modal-teks">Seluruh isian wajib diisi dengan benar!</span>
+            </div>
+            
+            <div class="flex items-center space-x-3 pt-2">
+                <button onclick="closeMenuModal()" class="tombol-kaca-muda flex-1 py-3 text-xs font-bold">Batal</button>
+                <button onclick="saveMenuItem()" class="tombol-kaca-stroberi flex-1 py-3 text-xs font-bold shadow-sm" id="tombol-simpan-modal">Simpan</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
